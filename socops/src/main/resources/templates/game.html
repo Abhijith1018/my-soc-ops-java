@@ -30,8 +30,16 @@
         </div>
 
         <button onclick="launchGame()"
-                class="w-full neon-button py-4 px-8 text-lg">
-            Start Game
+                class="w-full neon-button py-4 px-8 text-lg mb-4">
+            Start Bingo
+        </button>
+        <button onclick="launchScavengerGame()"
+                class="w-full neon-button-outline py-3 px-8 text-lg">
+            Start Scavenger Hunt
+        </button>
+        <button onclick="launchCardDeck()"
+                class="w-full neon-button-outline py-3 px-8 text-lg mt-4">
+            Card Deck Shuffle
         </button>
     </div>
 </div>
@@ -73,6 +81,102 @@
 </div>
 
 <!-- ============================================================= -->
+<!--  SCAVENGER HUNT GAME                                             -->
+<!-- ============================================================= -->
+<div id="scavengerView" class="flex flex-col min-h-full stage" style="display:none">
+    <header class="flex items-center justify-between p-3 cyber-topbar relative z-10">
+        <button onclick="retreatToLobby()"
+                class="text-sm px-3 py-2 rounded ghost-button">
+            &#8592; Back
+        </button>
+        <div class="flex flex-col items-center">
+            <h1 class="font-bold topbar-brand">Soc Ops</h1>
+            <div id="scavengerProgress" class="text-xs font-semibold text-cp-blue tracking-widest mt-1">
+                0 / 24
+            </div>
+        </div>
+        <div class="w-16"></div>
+    </header>
+
+    <p class="text-center text-sm py-2 px-4 hint-strip relative z-10">
+        Find people who match these and check them off.
+    </p>
+
+    <div class="w-full h-1 bg-gray-100 relative z-10">
+        <div id="scavengerProgressBar" class="h-full bg-accent transition-all duration-300" style="width: 0%"></div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-4 relative z-10">
+        <div id="scavengerList" class="flex flex-col space-y-3 max-w-md mx-auto pb-8">
+            <!-- items injected by JS -->
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================= -->
+<!--  CARD DECK SHUFFLE GAME                                          -->
+<!-- ============================================================= -->
+<div id="cardDeckView" class="flex flex-col min-h-full stage" style="display:none">
+    <header class="flex items-center justify-between p-3 cyber-topbar relative z-10">
+        <button onclick="retreatToLobby()"
+                class="text-sm px-3 py-2 rounded ghost-button">
+            &#8592; Back
+        </button>
+        <div class="flex flex-col items-center">
+            <h1 class="font-bold topbar-brand">Soc Ops</h1>
+            <div id="cardsRemainingLabel" class="text-xs font-semibold text-cp-magenta tracking-widest mt-1">
+                24 CARDS
+            </div>
+        </div>
+        <div class="w-16"></div>
+    </header>
+
+    <div class="flex-1 flex flex-col items-center justify-center p-6 relative perspective-1000 z-10 overflow-hidden">
+        
+        <!-- Deck Area -->
+        <div id="deckContainer" class="relative w-72 h-[420px] cursor-pointer preserve-3d transition-transform duration-[800ms] hover:scale-105" onclick="drawCard()">
+            <div id="deckGraphics" class="absolute inset-0 transition-opacity duration-500">
+                <div class="absolute inset-0 bg-cp-bg-900 border-[3px] border-cp-pink rounded-2xl shadow-[0_0_30px_rgba(255,0,128,0.7)] flex flex-col items-center justify-center -rotate-6 transform translate-x-5 opacity-60"></div>
+                <div class="absolute inset-0 bg-cp-bg-800 border-[3px] border-cp-cyan rounded-2xl shadow-[0_0_30px_rgba(0,255,255,0.7)] flex flex-col items-center justify-center rotate-3 transform -translate-x-3 opacity-85"></div>
+                <div class="absolute inset-0 cyber-card flex flex-col items-center justify-center rounded-2xl bg-gradient-to-tr from-cp-bg-900 to-[#1b1c31] z-10 border border-t-[rgba(255,255,255,0.2)] border-b-[rgba(0,0,0,0.8)] border-x-cp-blue border-r-[3px]">
+                    <div class="absolute inset-0 rounded-2xl bg-[rgba(0,210,255,0.05)] bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPjxyZWN0IHdpZHRoPSI0IiBoZWlnaHQ9IjQiIGZpbGw9Im5vbmUiLz48Y2lyY2xlIGN4PSIyIiBjeT0iMiIgcj0iMC41IiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMDUpIi8+PC9zdmc+')] z-0 pointer-events-none"></div>
+                    <div class="text-cp-cyan text-8xl mb-6 relative group-hover:animate-pulse drop-shadow-[0_0_15px_rgba(0,210,255,0.8)] z-10">&#127183;</div>
+                    <div class="font-orbitron tracking-[0.25em] text-cp-magenta text-lg font-black text-center relative z-10 drop-shadow-[0_0_10px_rgba(255,0,128,0.6)]">TAP DECK<br/>TO DRAW</div>
+                    <div class="absolute bottom-4 h-1 w-20 bg-gradient-to-r from-transparent via-cp-cyan to-transparent z-10"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Drawn Card Overlay -->
+        <div id="drawnCardOverlay" class="absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-50 transition-all duration-700 opacity-0 bg-black/70 backdrop-blur-md" onclick="discardCard(event)">
+            <div id="activeDrawnCard" class="relative group w-80 min-h-[440px] cyber-card rounded-2xl p-10 flex flex-col items-center justify-center text-center transform scale-50 -translate-y-20 transition-all duration-700 ease-[cubic-bezier(0.34,1.56,0.64,1)] origin-center shadow-[0_0_60px_rgba(0,255,255,0.6),inset_0_0_30px_rgba(255,0,128,0.3)] border-cp-cyan border-[3px] bg-gradient-to-br from-cp-bg-900 via-cp-bg-800 to-[#12002b] overflow-hidden">
+                
+                <!-- Inner glowing border -->
+                <div class="absolute inset-2 border border-cp-pink/50 rounded-xl pointer-events-none"></div>
+
+                <!-- Animated background scanlines -->
+                <div class="absolute inset-0 pointer-events-none opacity-20 bg-[linear-gradient(transparent_50%,rgba(0,210,255,0.2)_50%)] bg-[length:100%_4px]"></div>
+
+                <div class="relative z-10 text-cp-pink text-xs font-bold tracking-[0.4em] uppercase mb-10 font-orbitron drop-shadow-[0_0_8px_rgba(255,0,128,1)]">Soc Ops Prompt</div>
+                
+                <div id="drawnCardText" class="relative z-10 text-3xl font-rajdhani text-white leading-relaxed font-bold mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"></div>
+                
+                <div class="relative z-10 mt-auto flex flex-col items-center gap-2">
+                    <div class="h-[1px] w-12 bg-cp-cyan/50 mb-2"></div>
+                    <div class="text-[10px] text-cp-blue/80 uppercase tracking-[0.3em] animate-pulse pointer-events-none font-orbitron">Tap Anywhere<br/>To Discard</div>
+                </div>
+            </div>
+            
+            <div id="deckEmptyMessage" class="hidden flex-col items-center justify-center">
+                <div class="text-4xl mb-4 text-center text-cp-magenta drop-shadow-[0_0_10px_rgba(255,0,128,0.8)] uppercase font-orbitron font-bold">DECK EMPTY</div>
+                <button onclick="launchCardDeck()" class="neon-button py-3 px-8 mt-4 pointer-events-auto">SHUFFLE & RESET</button>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<!-- ============================================================= -->
 <!--  VICTORY MODAL — overlays the board                            -->
 <!-- ============================================================= -->
 <div id="victoryOverlay"
@@ -99,27 +203,38 @@
     var SIDE = 5;
     var TOTAL_CELLS = SIDE * SIDE;
     var PERSIST_KEY = "socops-bingo-snapshot";
+    var PERSIST_KEY_SCAVENGER = "socops-scavenger-snapshot";
+    var PERSIST_KEY_DECK = "socops-deck-snapshot";
 
     /* ── state ────────────────────────────────────────────────── */
     var liveTiles   = [];          /* Array of BingoCell objects  */
     var streakFound = null;        /* WinningStreak or null       */
     var modalShown  = false;
-    var currentPhase = "LOBBY";    /* LOBBY | ACTIVE | VICTORY    */
+    var currentPhase = "LOBBY";    /* LOBBY | ACTIVE | VICTORY | SCAVENGER | CARDDECK */
+
+    /* Card Deck State */
+    var deckPrompts = [];
+    var activePrompt = null;
+    var isAnimatingDeck = false;
 
     /* ── DOM refs ─────────────────────────────────────────────── */
-    var lobbyDiv   = document.getElementById("lobbyView");
-    var activeDiv  = document.getElementById("activeView");
-    var gridDiv    = document.getElementById("gridContainer");
-    var bannerDiv  = document.getElementById("bingoBanner");
-    var overlayDiv = document.getElementById("victoryOverlay");
+    var lobbyDiv     = document.getElementById("lobbyView");
+    var activeDiv    = document.getElementById("activeView");
+    var gridDiv      = document.getElementById("gridContainer");
+    var bannerDiv    = document.getElementById("bingoBanner");
+    var overlayDiv   = document.getElementById("victoryOverlay");
+    var scavengerDiv = document.getElementById("scavengerView");
+    var cardDeckDiv  = document.getElementById("cardDeckView");
 
     /* ── phase switching ──────────────────────────────────────── */
     function showPhase(phase) {
         currentPhase = phase;
-        lobbyDiv.style.display   = (phase === "LOBBY") ? "" : "none";
-        activeDiv.style.display  = (phase !== "LOBBY") ? "" : "none";
-        bannerDiv.style.display  = (streakFound)       ? "" : "none";
-        overlayDiv.style.display = (modalShown)        ? "" : "none";
+        lobbyDiv.style.display       = (phase === "LOBBY") ? "" : "none";
+        activeDiv.style.display      = (phase === "ACTIVE" || phase === "VICTORY") ? "" : "none";
+        scavengerDiv.style.display   = (phase === "SCAVENGER") ? "" : "none";
+        cardDeckDiv.style.display    = (phase === "CARDDECK")  ? "" : "none";
+        bannerDiv.style.display      = (streakFound)       ? "" : "none";
+        overlayDiv.style.display     = (modalShown)        ? "" : "none";
     }
 
     /* ── board rendering ──────────────────────────────────────── */
@@ -257,31 +372,120 @@
         return lookup;
     }
 
-    /* ── localStorage persistence ─────────────────────────────── */
-    function persistSnapshot() {
+    /* ── scavenger list rendering ─────────────────────────────── */
+    function paintScavengerList() {
+        var listDiv = document.getElementById("scavengerList");
+        listDiv.innerHTML = "";
+
+        var checkedCount = 0;
+        var totalItems = 0;
+
+        for (var t = 0; t < liveTiles.length; t++) {
+            var tile = liveTiles[t];
+            if (tile.freeCell) continue;
+
+            totalItems++;
+            if (tile.selected) checkedCount++;
+
+            var itemDiv = document.createElement("div");
+            var baseClass = "cyber-card p-3 flex items-start gap-4 transition-colors cursor-pointer";
+            itemDiv.className = tile.selected ? baseClass + " border-marked-border bg-marked opacity-70" : baseClass;
+
+            var checkboxWrapper = document.createElement("div");
+            var cbBase = "flex-shrink-0 mt-0.5 relative flex items-center justify-center w-6 h-6 rounded border";
+            checkboxWrapper.className = tile.selected ? cbBase + " border-marked-border bg-accent shadow-sm" : cbBase + " border-gray-500 bg-gray-100";
+
+            if (tile.selected) {
+                var tick = document.createElement("span");
+                tick.className = "text-white text-sm font-bold leading-none select-none";
+                tick.innerHTML = "&#10003;"; /* checkmark */
+                checkboxWrapper.appendChild(tick);
+            }
+
+            var textDiv = document.createElement("div");
+            var txtBase = "flex-1 text-sm select-none";
+            textDiv.className = tile.selected ? txtBase + " text-gray-500 line-through" : txtBase + " text-gray-100";
+            textDiv.textContent = tile.prompt;
+
+            itemDiv.appendChild(checkboxWrapper);
+            itemDiv.appendChild(textDiv);
+
+            itemDiv.addEventListener("click", (function (cid) {
+                return function () { onScavengerTapped(cid); };
+            })(tile.id));
+
+            listDiv.appendChild(itemDiv);
+        }
+
+        document.getElementById("scavengerProgress").textContent = checkedCount + " / " + totalItems;
+        document.getElementById("scavengerProgressBar").style.width = ((checkedCount / totalItems) * 100) + "%";
+    }
+
+    function onScavengerTapped(cellId) {
+        liveTiles = flipTile(liveTiles, cellId);
+        persistSnapshotScavenger();
+        paintScavengerList();
+        
+        // optional: could check for 24/24 and show victory
+    }
+
+    /* ── persistence ─────────────────────────────── */
+    function persistState(key, data) {
         try {
-            var blob = JSON.stringify({
-                phase: currentPhase,
-                tiles: liveTiles,
-                streak: streakFound,
-                modal: modalShown
-            });
-            localStorage.setItem(PERSIST_KEY, blob);
+            localStorage.setItem(key, JSON.stringify(data));
         } catch (_) { /* storage full or unavailable */ }
     }
 
-    function restoreSnapshot() {
+    function restoreState(key) {
         try {
-            var raw = localStorage.getItem(PERSIST_KEY);
-            if (!raw) { return false; }
-            var snap = JSON.parse(raw);
-            if (!snap.tiles || snap.tiles.length !== TOTAL_CELLS) { return false; }
-            liveTiles   = snap.tiles;
-            streakFound = snap.streak || null;
-            modalShown  = !!snap.modal;
-            currentPhase = snap.phase || "ACTIVE";
-            return currentPhase !== "LOBBY";
-        } catch (_) { return false; }
+            var raw = localStorage.getItem(key);
+            if (!raw) return null;
+            return JSON.parse(raw);
+        } catch (_) { return null; }
+    }
+
+    function persistSnapshotScavenger() {
+        persistState(PERSIST_KEY_SCAVENGER, { phase: currentPhase, tiles: liveTiles });
+    }
+
+    function restoreSnapshotScavenger() {
+        var snap = restoreState(PERSIST_KEY_SCAVENGER);
+        if (!snap || !snap.tiles) return false;
+        liveTiles = snap.tiles;
+        currentPhase = snap.phase || "SCAVENGER";
+        return currentPhase === "SCAVENGER";
+    }
+
+    function persistSnapshotDeck() {
+        persistState(PERSIST_KEY_DECK, { phase: currentPhase, prompts: deckPrompts, active: activePrompt });
+    }
+
+    function restoreSnapshotDeck() {
+        var snap = restoreState(PERSIST_KEY_DECK);
+        if (!snap || !snap.prompts) return false;
+        deckPrompts = snap.prompts;
+        activePrompt = snap.active;
+        currentPhase = snap.phase || "CARDDECK";
+        return currentPhase === "CARDDECK";
+    }
+
+    function persistSnapshot() {
+        persistState(PERSIST_KEY, {
+            phase: currentPhase,
+            tiles: liveTiles,
+            streak: streakFound,
+            modal: modalShown
+        });
+    }
+
+    function restoreSnapshot() {
+        var snap = restoreState(PERSIST_KEY);
+        if (!snap || !snap.tiles || snap.tiles.length !== TOTAL_CELLS) return false;
+        liveTiles   = snap.tiles;
+        streakFound = snap.streak || null;
+        modalShown  = !!snap.modal;
+        currentPhase = snap.phase || "ACTIVE";
+        return (currentPhase === "ACTIVE" || currentPhase === "VICTORY");
     }
 
     /* ── public API (called from onclick attrs) ───────────────── */
@@ -299,12 +503,121 @@
             });
     };
 
+    window.launchScavengerGame = function () {
+        fetch("/api/bingo/fresh-board")
+            .then(function (resp) { return resp.json(); })
+            .then(function (cells) {
+                liveTiles = cells;
+                currentPhase = "SCAVENGER";
+                persistSnapshotScavenger();
+                paintScavengerList();
+                showPhase("SCAVENGER");
+            });
+    };
+
+    window.launchCardDeck = function () {
+        fetch("/api/deck/prompts")
+            .then(function (resp) { return resp.json(); })
+            .then(function (prompts) {
+                deckPrompts = prompts;
+                /* Fisher-Yates shuffle */
+                for (var i = deckPrompts.length - 1; i > 0; i--) {
+                    var j = Math.floor(Math.random() * (i + 1));
+                    var temp = deckPrompts[i];
+                    deckPrompts[i] = deckPrompts[j];
+                    deckPrompts[j] = temp;
+                }
+                activePrompt = null;
+                currentPhase = "CARDDECK";
+                persistSnapshotDeck();
+                updateDeckUI();
+                showPhase("CARDDECK");
+            });
+    };
+
+    window.drawCard = function () {
+        if (isAnimatingDeck || deckPrompts.length === 0 || activePrompt) return;
+        isAnimatingDeck = true;
+        
+        var dc = document.getElementById("deckContainer");
+        dc.style.transform = "scale(0.95) rotate3d(1, 1, 0, 10deg)";
+        
+        setTimeout(function() {
+            dc.style.transform = "";
+            activePrompt = deckPrompts.pop();
+            persistSnapshotDeck();
+            updateDeckUI();
+            
+            setTimeout(function() { isAnimatingDeck = false; }, 700);
+        }, 300);
+    };
+
+    window.discardCard = function (e) {
+        if (e && e.target.tagName === 'BUTTON') return;
+        if (!activePrompt || isAnimatingDeck) return;
+        
+        isAnimatingDeck = true;
+        var activeCard = document.getElementById("activeDrawnCard");
+        activeCard.classList.remove("scale-100", "translate-y-0", "opacity-100");
+        activeCard.classList.add("translate-x-full", "scale-90", "rotate-12", "opacity-0");
+        
+        setTimeout(function() {
+            activePrompt = null;
+            persistSnapshotDeck();
+            activeCard.classList.remove("translate-x-full", "scale-90", "rotate-12");
+            updateDeckUI();
+            setTimeout(function() { isAnimatingDeck = false; }, 100);
+        }, 500);
+    };
+
+    function updateDeckUI() {
+        document.getElementById("cardsRemainingLabel").textContent = deckPrompts.length + " CARDS";
+        
+        var dco = document.getElementById("drawnCardOverlay");
+        var activeCard = document.getElementById("activeDrawnCard");
+        var deckMsg = document.getElementById("deckEmptyMessage");
+        var deckGfx = document.getElementById("deckGraphics");
+
+        if (activePrompt) {
+            dco.classList.remove("opacity-0", "pointer-events-none");
+            dco.classList.add("opacity-100", "pointer-events-auto");
+            activeCard.style.display = "flex";
+            activeCard.classList.remove("scale-50", "-translate-y-20", "opacity-0");
+            activeCard.classList.add("scale-100", "translate-y-0", "opacity-100");
+            deckMsg.style.display = "none";
+            document.getElementById("drawnCardText").textContent = activePrompt;
+        } else {
+            activeCard.classList.remove("scale-100", "translate-y-0", "opacity-100");
+            activeCard.classList.add("scale-50", "-translate-y-20", "opacity-0");
+            
+            if (deckPrompts.length === 0) {
+                dco.classList.remove("opacity-0", "pointer-events-none");
+                dco.classList.add("opacity-100", "pointer-events-auto", "bg-black/90");
+                activeCard.style.display = "none";
+                deckMsg.style.display = "flex";
+                deckGfx.style.opacity = "0";
+            } else {
+                dco.classList.remove("opacity-100", "pointer-events-auto", "bg-black/90");
+                dco.classList.add("opacity-0", "pointer-events-none", "bg-black/60");
+                deckGfx.style.opacity = "1";
+            }
+        }
+    }
+
     window.retreatToLobby = function () {
-        liveTiles   = [];
+        if (currentPhase === "SCAVENGER") {
+            currentPhase = "LOBBY";
+            persistSnapshotScavenger();
+        } else if (currentPhase === "CARDDECK") {
+            currentPhase = "LOBBY";
+            persistSnapshotDeck();
+        } else {
+            currentPhase = "LOBBY";
+            persistSnapshot();
+        }
+        liveTiles = [];
         streakFound = null;
-        modalShown  = false;
-        currentPhase = "LOBBY";
-        persistSnapshot();
+        modalShown = false;
         showPhase("LOBBY");
     };
 
@@ -315,7 +628,26 @@
     };
 
     /* ── boot ─────────────────────────────────────────────────── */
-    if (restoreSnapshot()) {
+    var snapS = restoreState(PERSIST_KEY_SCAVENGER) || {};
+    var snapD = restoreState(PERSIST_KEY_DECK) || {};
+    var snapB = restoreState(PERSIST_KEY) || {};
+    
+    var targetPhase = "LOBBY";
+    if (snapS.phase === "SCAVENGER") {
+        targetPhase = "SCAVENGER";
+    } else if (snapD.phase === "CARDDECK") {
+        targetPhase = "CARDDECK";
+    } else if (snapB.phase === "ACTIVE" || snapB.phase === "VICTORY") {
+        targetPhase = snapB.phase;
+    }
+
+    if (targetPhase === "SCAVENGER" && restoreSnapshotScavenger()) {
+        paintScavengerList();
+        showPhase("SCAVENGER");
+    } else if (targetPhase === "CARDDECK" && restoreSnapshotDeck()) {
+        updateDeckUI();
+        showPhase("CARDDECK");
+    } else if ((targetPhase === "ACTIVE" || targetPhase === "VICTORY") && restoreSnapshot()) {
         paintGrid();
         showPhase(currentPhase);
     } else {

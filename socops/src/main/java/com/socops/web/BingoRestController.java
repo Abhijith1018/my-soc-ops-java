@@ -23,4 +23,10 @@ public class BingoRestController {
     public List<BingoCell> dispenseFreshBoard() {
         return BoardAssembler.assembleNewBoard();
     }
+
+    @GetMapping("/api/deck/prompts")
+    @ResponseBody
+    public List<String> getAllPrompts() {
+        return com.socops.data.IcebreakerPrompts.ALL_PROMPTS;
+    }
 }
